@@ -9,7 +9,6 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy.sql import func
 
 from app.database import Base
-from app.models import Book, User
 
 class Rental(Base):
     """Модель аренды книги пользователем."""
@@ -28,5 +27,5 @@ class Rental(Base):
     due_date: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     returned_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
 
-    user: Mapped["User"] = relationship("User", back_populates="rentals")
-    book: Mapped["Book"] = relationship("Book", back_populates="rentals")
+    user: Mapped["User"] = relationship("User", back_populates="rentals")  # type: ignore # noqa: F821
+    book: Mapped["Book"] = relationship("Book", back_populates="rentals")  # type: ignore # noqa: F821

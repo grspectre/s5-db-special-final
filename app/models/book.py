@@ -9,7 +9,6 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy.sql import func
 
 from app.database import Base
-from app.models import Rental
 
 
 class Book(Base):
@@ -31,4 +30,4 @@ class Book(Base):
         nullable=False,
     )
 
-    rentals: Mapped[List["Rental"]] = relationship("Rental", back_populates="book")
+    rentals: Mapped[List["Rental"]] = relationship("Rental", back_populates="book")  # type: ignore # noqa: F821
