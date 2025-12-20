@@ -1,5 +1,6 @@
 """Конфигурация приложения."""
 from pydantic_settings import BaseSettings
+from pydantic import ConfigDict
 from functools import lru_cache
 
 
@@ -7,12 +8,11 @@ class Settings(BaseSettings):
     """Настройки приложения из переменных окружения."""
     
     DATABASE_URL: str = "postgresql://library_user:library_pass@localhost:5432/library_db"
-    SECRET_KEY: str = "your-super-secret-key-change-in-production"
+    SECRET_KEY: str = "vnvfjknvkjnvkf"
     ALGORITHM: str = "HS256"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 30
     
-    class Config:
-        env_file = ".env"
+    model_config = ConfigDict(env_file=".env")
 
 
 @lru_cache()

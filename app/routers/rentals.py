@@ -1,6 +1,6 @@
 """Роутер аренды книг."""
 from typing import List
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, UTC
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 from app.database import get_db
@@ -48,7 +48,7 @@ def create_rental(
     rental = Rental(
         user_id=current_user.id,
         book_id=book.id,
-        due_date=datetime.utcnow() + timedelta(days=rental_data.rental_days)
+        due_date=datetime.now(UTC) + timedelta(days=rental_data.rental_days)
     )
     
     # Уменьшение доступного количества
@@ -97,7 +97,7 @@ def return_book(
             detail="Книга уже возвращена"
         )
     
-    rental.returned_at = datetime.utcnow()
+    rental.returned_at = datetime.now(UTC)
     rental.book.available += 1
     
     db.commit()
