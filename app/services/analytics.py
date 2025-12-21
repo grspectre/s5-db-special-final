@@ -120,7 +120,7 @@ class AnalyticsService:
         df = pd.DataFrame(popular)
         
         fig, ax = plt.subplots(figsize=(12, 6))
-        sns.barplot(data=df, x='rental_count', y='title', palette='viridis', ax=ax)
+        sns.barplot(data=df, x='rental_count', y='title', palette='viridis', ax=ax, legend=False, hue='title')
         ax.set_xlabel('Количество аренд')
         ax.set_ylabel('Книга')
         ax.set_title('Топ-10 популярных книг')
@@ -144,7 +144,7 @@ class AnalyticsService:
         axes[0].set_title('Распределение книг по жанрам')
         
         # Столбчатая диаграмма по арендам
-        sns.barplot(data=df, x='genre', y='rental_count', palette='coolwarm', ax=axes[1])
+        sns.barplot(data=df, x='genre', y='rental_count', palette='coolwarm', ax=axes[1], legend=False, hue='rental_count')
         axes[1].set_xlabel('Жанр')
         axes[1].set_ylabel('Количество аренд')
         axes[1].set_title('Популярность жанров')
