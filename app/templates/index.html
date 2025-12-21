@@ -1,179 +1,793 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Библиотека книг - Дашборд</title>
-    <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            min-height: 100vh;
-            padding: 20px;
-        }
-        .container {
-            max-width: 1400px;
-            margin: 0 auto;
-        }
-        header {
-            background: white;
-            padding: 20px 30px;
-            border-radius: 15px;
-            margin-bottom: 20px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
-        }
-        h1 {
-            color: #333;
-            font-size: 2em;
-        }
-        .subtitle { color: #666; margin-top: 5px; }
-        .grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
-            gap: 20px;
-        }
-        .card {
-            background: white;
-            border-radius: 15px;
-            padding: 25px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
-        }
-        .card h2 {
-            color: #333;
-            margin-bottom: 20px;
-            padding-bottom: 10px;
-            border-bottom: 2px solid #667eea;
-        }
-        .chart-container {
-            text-align: center;
-            overflow: hidden;
-        }
-        .chart-container img {
-            max-width: 100%;
-            height: auto;
-            border-radius: 10px;
-        }
-        table {
-            width: 100%;
-            border-collapse: collapse;
-        }
-        th, td {
-            padding: 12px;
-            text-align: left;
-            border-bottom: 1px solid #eee;
-        }
-        th { background: #f8f9fa; color: #333; }
-        tr:hover { background: #f5f5f5; }
-        .badge {
-            background: #667eea;
-            color: white;
-            padding: 4px 12px;
-            border-radius: 20px;
-            font-size: 0.85em;
-        }
-        .api-links {
-            margin-top: 20px;
-        }
-        .api-links a {
-            display: inline-block;
-            background: #667eea;
-            color: white;
-            padding: 10px 20px;
-            border-radius: 8px;
-            text-decoration: none;
-            margin-right: 10px;
-            margin-bottom: 10px;
-            transition: transform 0.2s;
-        }
-        .api-links a:hover {
-            transform: translateY(-2px);
-            background: #5a6fd6;
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Библиотека книг - Дашборд</title>
+
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      padding: 20px;
+    }
+    .container { max-width: 1400px; margin: 0 auto; }
+    header {
+      background: white;
+      padding: 20px 30px;
+      border-radius: 15px;
+      margin-bottom: 20px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    }
+    h1 { color: #333; font-size: 2em; }
+    .subtitle { color: #666; margin-top: 5px; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
+      gap: 20px;
+    }
+    .card {
+      background: white;
+      border-radius: 15px;
+      padding: 25px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    }
+    .card h2 {
+      color: #333;
+      margin-bottom: 16px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid #667eea;
+    }
+    .chart-container { text-align: center; overflow: hidden; }
+    .chart-container img { max-width: 100%; height: auto; border-radius: 10px; }
+
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 12px; text-align: left; border-bottom: 1px solid #eee; }
+    th { background: #f8f9fa; color: #333; }
+    tr:hover { background: #f5f5f5; }
+
+    .badge {
+      background: #667eea;
+      color: white;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 0.85em;
+    }
+
+    .api-links { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 10px; }
+    .api-links a {
+      display: inline-block;
+      background: #667eea;
+      color: white;
+      padding: 10px 16px;
+      border-radius: 8px;
+      text-decoration: none;
+      transition: transform 0.2s;
+      font-size: 0.95em;
+    }
+    .api-links a:hover { transform: translateY(-2px); background: #5a6fd6; }
+
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+    @media (max-width: 900px) {
+      .row, .row-3 { grid-template-columns: 1fr; }
+    }
+
+    label { display: block; font-size: 0.9em; color: #444; margin-bottom: 6px; }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #ddd;
+      border-radius: 10px;
+      outline: none;
+      font-size: 0.95em;
+    }
+    textarea { min-height: 90px; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; }
+
+    .btn {
+      background: #667eea;
+      color: #fff;
+      border: none;
+      padding: 10px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.05s;
+      font-size: 0.95em;
+    }
+    .btn:hover { background: #5a6fd6; }
+    .btn:active { transform: translateY(1px); }
+    .btn.secondary { background: #111827; }
+    .btn.secondary:hover { background: #0b1220; }
+    .btn.danger { background: #dc2626; }
+    .btn.danger:hover { background: #b91c1c; }
+
+    .muted { color: #666; font-size: 0.9em; }
+    .pill {
+      display: inline-flex;
+      gap: 8px;
+      align-items: center;
+      background: #f3f4f6;
+      border: 1px solid #e5e7eb;
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-size: 0.9em;
+      color: #111827;
+      flex-wrap: wrap;
+    }
+    .status-ok { color: #166534; }
+    .status-bad { color: #991b1b; }
+
+    pre {
+      background: #0b1020;
+      color: #e5e7eb;
+      padding: 12px;
+      border-radius: 12px;
+      overflow: auto;
+    }
+    .split {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    @media (max-width: 1100px) {
+      .split { grid-template-columns: 1fr; }
+    }
+    .section-title { margin: 14px 0 10px; font-weight: 600; color: #111827; }
+    .divider { height: 1px; background: #eee; margin: 14px 0; }
+    .small { font-size: 0.85em; }
+  </style>
 </head>
+
 <body>
-    <div class="container">
-        <header>
-            <h1>📚 Библиотека книг</h1>
-            <p class="subtitle">Система управления и аналитики</p>
-            <div class="api-links">
-                <a href="/docs">📖 API Документация (Swagger)</a>
-                <a href="/redoc">📋 ReDoc</a>
-            </div>
-        </header>
+<div class="container" x-data="apiConsole()" x-init="init()">
+  <header>
+    <h1>📚 Библиотека книг</h1>
+    <p class="subtitle">Система управления и аналитики</p>
 
-        <div class="grid">
-            <!-- Популярные книги -->
-            <div class="card">
-                <h2>🏆 Топ популярных книг</h2>
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Название</th>
-                            <th>Автор</th>
-                            <th>Аренд</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for book in popular_books %}
-                        <tr>
-                            <td>{{ book.title }}</td>
-                            <td>{{ book.author }}</td>
-                            <td><span class="badge">{{ book.rental_count }}</span></td>
-                        </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
-            </div>
-
-            <!-- Статистика по жанрам -->
-            <div class="card">
-                <h2>📊 Статистика по жанрам</h2>
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Жанр</th>
-                            <th>Книг</th>
-                            <th>Аренд</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for stat in genre_stats %}
-                        <tr>
-                            <td>{{ stat.genre or 'Не указан' }}</td>
-                            <td>{{ stat.book_count }}</td>
-                            <td><span class="badge">{{ stat.rental_count }}</span></td>
-                        </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
-            </div>
-
-            <!-- График популярности -->
-            <div class="card">
-                <h2>📈 Популярность книг</h2>
-                <div class="chart-container">
-                    <img src="data:image/png;base64,{{ popularity_chart }}" alt="Популярность книг">
-                </div>
-            </div>
-
-            <!-- График по жанрам -->
-            <div class="card">
-                <h2>🎭 Распределение по жанрам</h2>
-                <div class="chart-container">
-                    <img src="data:image/png;base64,{{ genre_chart }}" alt="Жанры">
-                </div>
-            </div>
-
-            <!-- График по месяцам -->
-            <div class="card" style="grid-column: 1 / -1;">
-                <h2>📅 Динамика аренд по месяцам</h2>
-                <div class="chart-container">
-                    <img src="data:image/png;base64,{{ monthly_chart }}" alt="Аренды по месяцам">
-                </div>
-            </div>
-        </div>
+    <div class="api-links">
+      <a href="/docs">📖 API Документация (Swagger)</a>
+      <a href="/redoc">📋 ReDoc</a>
+      <a href="/health" target="_blank">❤️ /health</a>
     </div>
+
+    <div style="margin-top: 14px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center;">
+      <span class="pill">
+        <strong>Token:</strong>
+        <span x-text="token ? (token.slice(0, 18) + '…') : 'нет'"></span>
+        <button class="btn secondary" type="button" @click="copyToken()" :disabled="!token">Скопировать</button>
+        <button class="btn danger" type="button" @click="logout()" :disabled="!token">Очистить</button>
+      </span>
+
+      <span class="pill">
+        <strong>API base:</strong>
+        <span x-text="baseUrl"></span>
+      </span>
+    </div>
+  </header>
+
+  <div class="grid">
+    <!-- Популярные книги (серверный рендеринг как было) -->
+    <div class="card">
+      <h2>🏆 Топ популярных книг</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Название</th>
+            <th>Автор</th>
+            <th>Аренд</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for book in popular_books %}
+          <tr>
+            <td>{{ book.title }}</td>
+            <td>{{ book.author }}</td>
+            <td><span class="badge">{{ book.rental_count }}</span></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      <p class="muted small" style="margin-top: 10px;">
+        Серверная выборка при рендере страницы (как было). Ниже есть интерактивные вызовы всех API.
+      </p>
+    </div>
+
+    <!-- Статистика по жанрам (серверный рендеринг как было) -->
+    <div class="card">
+      <h2>📊 Статистика по жанрам</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Жанр</th>
+            <th>Книг</th>
+            <th>Аренд</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for stat in genre_stats %}
+          <tr>
+            <td>{{ stat.genre or 'Не указан' }}</td>
+            <td>{{ stat.book_count }}</td>
+            <td><span class="badge">{{ stat.rental_count }}</span></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <!-- График популярности -->
+    <div class="card">
+      <h2>📈 Популярность книг</h2>
+      <div class="chart-container">
+        <img src="data:image/png;base64,{{ popularity_chart }}" alt="Популярность книг" />
+      </div>
+    </div>
+
+    <!-- График по жанрам -->
+    <div class="card">
+      <h2>🎭 Распределение по жанрам</h2>
+      <div class="chart-container">
+        <img src="data:image/png;base64,{{ genre_chart }}" alt="Жанры" />
+      </div>
+    </div>
+
+    <!-- График по месяцам -->
+    <div class="card" style="grid-column: 1 / -1;">
+      <h2>📅 Динамика аренд по месяцам</h2>
+      <div class="chart-container">
+        <img src="data:image/png;base64,{{ monthly_chart }}" alt="Аренды по месяцам" />
+      </div>
+    </div>
+
+    <!-- AUTH -->
+    <div class="card">
+      <h2>🔐 Аутентификация</h2>
+
+      <div>
+        <div>
+          <div class="section-title">Логин</div>
+          <div class="row">
+            <div>
+              <label>Email (username)</label>
+              <input type="email" x-model="auth.loginEmail" placeholder="user@example.com" />
+            </div>
+            <div>
+              <label>Пароль</label>
+              <input type="password" x-model="auth.loginPassword" placeholder="••••••••" />
+            </div>
+          </div>
+          <div style="margin-top: 12px; display: flex; gap: 10px; flex-wrap: wrap;">
+            <button class="btn" type="button" @click="login()">POST /auth/login</button>
+            <button class="btn secondary" type="button" @click="callHealth()">GET /health</button>
+          </div>
+          <p class="muted small" style="margin-top: 10px;">
+            /auth/login использует form-urlencoded (OAuth2PasswordRequestForm).
+          </p>
+        </div>
+
+        <div class="divider"></div>
+
+        <div>
+          <div class="section-title">Регистрация</div>
+          <div class="row">
+            <div>
+              <label>Email</label>
+              <input type="email" x-model="auth.regEmail" placeholder="new@example.com" />
+            </div>
+            <div>
+              <label>ФИО</label>
+              <input type="text" x-model="auth.regFullName" placeholder="Иван Иванов" />
+            </div>
+          </div>
+          <div style="margin-top: 12px;">
+            <label>Пароль</label>
+            <input type="password" x-model="auth.regPassword" placeholder="••••••••" />
+          </div>
+          <div style="margin-top: 12px;">
+            <button class="btn" type="button" @click="register()">POST /auth/register</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="pill" :class="last.ok ? 'status-ok' : 'status-bad'">
+        <strong>Последний ответ:</strong>
+        <span x-text="last.label || '—'"></span>
+        <span x-text="last.status ? ('HTTP ' + last.status) : ''"></span>
+      </div>
+
+      <div style="margin-top: 10px;">
+        <label>Ответ (JSON)</label>
+        <pre x-text="last.text || ''"></pre>
+      </div>
+    </div>
+
+    <!-- USERS -->
+    <div class="card">
+      <h2>👤 Users (все методы)</h2>
+
+      <div class="section-title">Текущий пользователь</div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <button class="btn" type="button" @click="apiGet('/users/me', 'GET /users/me')">GET /users/me</button>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="section-title">Админ-методы</div>
+      <p class="muted small">Нужны права admin: is_admin=true у текущего пользователя.</p>
+      <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:10px;">
+        <button class="btn" type="button" @click="apiGet('/users?skip=0&limit=100', 'GET /users')">GET /users</button>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="section-title">Операции по ID</div>
+      <div class="row-3">
+        <div>
+          <label>User ID</label>
+          <input type="number" min="1" x-model.number="users.userId" />
+        </div>
+        <div style="align-self:end;">
+          <button class="btn" type="button" @click="apiGet(`/users/${users.userId}`, 'GET /users/{id}')">GET /users/{id}</button>
+        </div>
+        <div style="align-self:end;">
+          <button class="btn danger" type="button" @click="apiDelete(`/users/${users.userId}`, 'DELETE /users/{id}')">DELETE /users/{id}</button>
+        </div>
+      </div>
+
+      <div style="margin-top: 12px;">
+        <label>PUT /users/{id} (JSON)</label>
+        <textarea x-model="users.updateBody" placeholder='{"full_name":"Новое Имя","password":"newpass","is_active":true}'></textarea>
+        <div style="margin-top:10px;">
+          <button class="btn" type="button" @click="apiPut(`/users/${users.userId}`, users.updateBody, 'PUT /users/{id}')">PUT /users/{id}</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- BOOKS -->
+    <div class="card">
+      <h2>📚 Books (все методы)</h2>
+
+      <div class="section-title">Список / фильтры</div>
+      <div class="row">
+        <div>
+          <label>title</label>
+          <input type="text" x-model="books.filters.title" placeholder="поиск по названию" />
+        </div>
+        <div>
+          <label>author</label>
+          <input type="text" x-model="books.filters.author" placeholder="поиск по автору" />
+        </div>
+      </div>
+      <div class="row" style="margin-top: 10px;">
+        <div>
+          <label>genre</label>
+          <input type="text" x-model="books.filters.genre" placeholder="например: fantasy" />
+        </div>
+        <div>
+          <label>year_from / year_to</label>
+          <div class="row">
+            <input type="number" x-model.number="books.filters.year_from" placeholder="от" />
+            <input type="number" x-model.number="books.filters.year_to" placeholder="до" />
+          </div>
+        </div>
+      </div>
+      <div class="row" style="margin-top: 10px;">
+        <div>
+          <label>available_only</label>
+          <select x-model="books.filters.available_only">
+            <option value="false">false</option>
+            <option value="true">true</option>
+          </select>
+        </div>
+        <div style="align-self: end;">
+          <button class="btn" type="button" @click="getBooks()">GET /books</button>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="section-title">Поиск</div>
+      <div class="row">
+        <div>
+          <label>q (min 2)</label>
+          <input type="text" x-model="books.searchQ" placeholder="строка поиска" />
+        </div>
+        <div style="align-self:end;">
+          <button class="btn" type="button" @click="apiGet(`/books/search?q=${encodeURIComponent(books.searchQ)}`, 'GET /books/search')">GET /books/search</button>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="section-title">Операции по ID</div>
+      <div class="row-3">
+        <div>
+          <label>Book ID</label>
+          <input type="number" min="1" x-model.number="books.bookId" />
+        </div>
+        <div style="align-self:end;">
+          <button class="btn" type="button" @click="apiGet(`/books/${books.bookId}`, 'GET /books/{id}')">GET /books/{id}</button>
+        </div>
+        <div style="align-self:end;">
+          <button class="btn danger" type="button" @click="apiDelete(`/books/${books.bookId}`, 'DELETE /books/{id}')">DELETE /books/{id}</button>
+        </div>
+      </div>
+
+      <div style="margin-top: 12px;">
+        <label>POST /books (admin) (JSON)</label>
+        <textarea x-model="books.createBody" placeholder='{"title":"1984","author":"George Orwell","isbn":"123","year":1949,"genre":"dystopia","quantity":3}'></textarea>
+        <div style="margin-top:10px;">
+          <button class="btn" type="button" @click="apiPost('/books/', books.createBody, 'POST /books')">POST /books</button>
+        </div>
+      </div>
+
+      <div style="margin-top: 12px;">
+        <label>PUT /books/{id} (admin) (JSON)</label>
+        <textarea x-model="books.updateBody" placeholder='{"title":"Новое название","quantity":5}'></textarea>
+        <div style="margin-top:10px;">
+          <button class="btn" type="button" @click="apiPut(`/books/${books.bookId}`, books.updateBody, 'PUT /books/{id}')">PUT /books/{id}</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- RENTALS -->
+    <div class="card">
+      <h2>📦 Rentals (все методы)</h2>
+
+      <div class="section-title">Взять книгу</div>
+      <div class="row">
+        <div>
+          <label>book_id</label>
+          <input type="number" min="1" x-model.number="rentals.bookId" />
+        </div>
+        <div>
+          <label>rental_days</label>
+          <input type="number" min="1" x-model.number="rentals.rentalDays" />
+        </div>
+      </div>
+      <div style="margin-top: 12px;">
+        <button class="btn" type="button" @click="createRental()">POST /rentals</button>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="section-title">Вернуть книгу</div>
+      <div class="row">
+        <div>
+          <label>rental_id</label>
+          <input type="number" min="1" x-model.number="rentals.rentalId" />
+        </div>
+        <div style="align-self:end;">
+          <button class="btn" type="button" @click="apiPost(`/rentals/${rentals.rentalId}/return`, null, 'POST /rentals/{id}/return')">POST /rentals/{id}/return</button>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="section-title">Мои аренды</div>
+      <div class="row">
+        <div>
+          <label>active_only</label>
+          <select x-model="rentals.activeOnly">
+            <option value="false">false</option>
+            <option value="true">true</option>
+          </select>
+        </div>
+        <div style="align-self:end;">
+          <button class="btn" type="button" @click="apiGet(`/rentals/my?active_only=${rentals.activeOnly}`, 'GET /rentals/my')">GET /rentals/my</button>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="section-title">Все аренды (admin)</div>
+      <div class="row">
+        <div>
+          <label>skip / limit</label>
+          <div class="row">
+            <input type="number" min="0" x-model.number="rentals.skip" />
+            <input type="number" min="1" x-model.number="rentals.limit" />
+          </div>
+        </div>
+        <div style="align-self:end;">
+          <button class="btn" type="button" @click="apiGet(`/rentals?skip=${rentals.skip}&limit=${rentals.limit}`, 'GET /rentals')">GET /rentals</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ANALYTICS -->
+    <div class="card">
+      <h2>📈 Analytics (все методы)</h2>
+
+      <div class="section-title">JSON эндпоинты (требуют токен активного пользователя)</div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <button class="btn" type="button" @click="apiGet('/analytics/popular-books?limit=10', 'GET /analytics/popular-books')">popular-books</button>
+        <button class="btn" type="button" @click="apiGet('/analytics/genres', 'GET /analytics/genres')">genres</button>
+        <button class="btn" type="button" @click="apiGet('/analytics/monthly', 'GET /analytics/monthly')">monthly</button>
+        <button class="btn" type="button" @click="apiGet('/analytics/active-users?limit=10', 'GET /analytics/active-users')">active-users</button>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="section-title">Charts (HTML img)</div>
+      <p class="muted small">В вашем коде эти 3 роута без Depends(get_current_active_user) — поэтому доступны без токена.</p>
+      <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:10px;">
+        <a class="btn secondary" href="/analytics/charts/popularity" target="_blank">/charts/popularity</a>
+        <a class="btn secondary" href="/analytics/charts/genres" target="_blank">/charts/genres</a>
+        <a class="btn secondary" href="/analytics/charts/monthly" target="_blank">/charts/monthly</a>
+      </div>
+    </div>
+
+    <!-- RAW API CALLER -->
+    <div class="card" style="grid-column: 1 / -1;">
+      <h2>🧪 Универсальный вызов API</h2>
+
+      <div class="row">
+        <div>
+          <label>Method</label>
+          <select x-model="raw.method">
+            <option>GET</option>
+            <option>POST</option>
+            <option>PUT</option>
+            <option>DELETE</option>
+          </select>
+        </div>
+        <div>
+          <label>Path (например: /books?limit=5)</label>
+          <input type="text" x-model="raw.path" />
+        </div>
+      </div>
+
+      <div style="margin-top: 10px;">
+        <label>Body (JSON, опционально)</label>
+        <textarea x-model="raw.body" placeholder='{"example":true}'></textarea>
+      </div>
+
+      <div style="margin-top: 12px; display:flex; gap:10px; flex-wrap:wrap;">
+        <button class="btn" type="button" @click="rawCall()">Выполнить</button>
+        <button class="btn secondary" type="button" @click="fillExample()">Пример запроса</button>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="pill" :class="last.ok ? 'status-ok' : 'status-bad'">
+        <strong>Последний ответ:</strong>
+        <span x-text="last.label || '—'"></span>
+        <span x-text="last.status ? ('HTTP ' + last.status) : ''"></span>
+      </div>
+
+      <div style="margin-top: 10px;">
+        <label>Ответ</label>
+        <pre x-text="last.text || ''"></pre>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  function apiConsole() {
+    return {
+      baseUrl: '',
+      token: '',
+
+      last: { ok: true, status: null, text: '', label: '' },
+
+      auth: {
+        loginEmail: '',
+        loginPassword: '',
+        regEmail: '',
+        regFullName: '',
+        regPassword: ''
+      },
+
+      users: {
+        userId: 1,
+        updateBody: '{"full_name":"Новое Имя"}'
+      },
+
+      books: {
+        filters: { title: '', author: '', genre: '', year_from: null, year_to: null, available_only: 'false' },
+        searchQ: '',
+        bookId: 1,
+        createBody: '{"title":"1984","author":"George Orwell","isbn":"978-0-00-000000-0","year":1949,"genre":"dystopia","quantity":3}',
+        updateBody: '{"quantity":5}'
+      },
+
+      rentals: {
+        bookId: 1,
+        rentalDays: 14,
+        rentalId: 1,
+        activeOnly: 'false',
+        skip: 0,
+        limit: 100
+      },
+
+      raw: { method: 'GET', path: '/health', body: '' },
+
+      init() {
+        this.baseUrl = window.location.origin;
+        this.token = localStorage.getItem('access_token') || '';
+      },
+
+      setLast(label, res, text) {
+        this.last.label = label;
+        this.last.status = res ? res.status : null;
+        this.last.ok = res ? res.ok : false;
+        this.last.text = text || '';
+      },
+
+      authHeaders() {
+        const h = {};
+        if (this.token) h['Authorization'] = `Bearer ${this.token}`;
+        return h;
+      },
+
+      async apiGet(path, label) {
+        const url = this.baseUrl + path;
+        const res = await fetch(url, { headers: { ...this.authHeaders() } });
+        const text = await res.text();
+        this.setLast(label, res, this.pretty(text));
+      },
+
+      async apiDelete(path, label) {
+        const url = this.baseUrl + path;
+        const res = await fetch(url, { method: 'DELETE', headers: { ...this.authHeaders() } });
+        const text = await res.text();
+        this.setLast(label, res, this.pretty(text));
+      },
+
+      async apiPost(path, bodyJsonStringOrNull, label) {
+        const url = this.baseUrl + path;
+
+        let opts = { method: 'POST', headers: { ...this.authHeaders() } };
+
+        if (bodyJsonStringOrNull !== null) {
+          const bodyStr = (typeof bodyJsonStringOrNull === 'string') ? bodyJsonStringOrNull : JSON.stringify(bodyJsonStringOrNull);
+          opts.headers['Content-Type'] = 'application/json';
+          opts.body = bodyStr;
+        }
+
+        const res = await fetch(url, opts);
+        const text = await res.text();
+        this.setLast(label, res, this.pretty(text));
+      },
+
+      async apiPut(path, bodyJsonString, label) {
+        const url = this.baseUrl + path;
+        const res = await fetch(url, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json', ...this.authHeaders() },
+          body: bodyJsonString
+        });
+        const text = await res.text();
+        this.setLast(label, res, this.pretty(text));
+      },
+
+      pretty(text) {
+        if (!text) return '';
+        try {
+          const obj = JSON.parse(text);
+          return JSON.stringify(obj, null, 2);
+        } catch {
+          return text;
+        }
+      },
+
+      async login() {
+        const url = this.baseUrl + '/auth/login';
+        const form = new URLSearchParams();
+        form.set('username', this.auth.loginEmail);
+        form.set('password', this.auth.loginPassword);
+
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: form.toString()
+        });
+        const text = await res.text();
+        this.setLast('POST /auth/login', res, this.pretty(text));
+
+        if (res.ok) {
+          try {
+            const data = JSON.parse(text);
+            this.token = data.access_token || '';
+            localStorage.setItem('access_token', this.token);
+          } catch {}
+        }
+      },
+
+      async register() {
+        const url = this.baseUrl + '/auth/register';
+        const payload = {
+          email: this.auth.regEmail,
+          full_name: this.auth.regFullName,
+          password: this.auth.regPassword
+        };
+
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const text = await res.text();
+        this.setLast('POST /auth/register', res, this.pretty(text));
+      },
+
+      logout() {
+        this.token = '';
+        localStorage.removeItem('access_token');
+      },
+
+      async copyToken() {
+        try {
+          await navigator.clipboard.writeText(this.token);
+          this.setLast('copy token', { ok: true, status: 200 }, 'Token скопирован в буфер обмена');
+        } catch (e) {
+          this.setLast('copy token', { ok: false, status: 500 }, String(e));
+        }
+      },
+
+      async callHealth() {
+        await this.apiGet('/health', 'GET /health');
+      },
+
+      getBooks() {
+        const f = this.books.filters;
+        const params = new URLSearchParams();
+
+        params.set('skip', '0');
+        params.set('limit', '100');
+
+        if (f.title) params.set('title', f.title);
+        if (f.author) params.set('author', f.author);
+        if (f.genre) params.set('genre', f.genre);
+        if (f.year_from !== null && f.year_from !== '') params.set('year_from', String(f.year_from));
+        if (f.year_to !== null && f.year_to !== '') params.set('year_to', String(f.year_to));
+        params.set('available_only', f.available_only);
+
+        this.apiGet('/books?' + params.toString(), 'GET /books');
+      },
+
+      async createRental() {
+        const body = JSON.stringify({ book_id: this.rentals.bookId, rental_days: this.rentals.rentalDays });
+        await this.apiPost('/rentals/', body, 'POST /rentals');
+      },
+
+      fillExample() {
+        this.raw.method = 'POST';
+        this.raw.path = '/books/';
+        this.raw.body = '{"title":"Test Book","author":"Someone","isbn":"isbn-' + Date.now() + '","year":2025,"genre":"test","quantity":1}';
+      },
+
+      async rawCall() {
+        const method = this.raw.method.toUpperCase();
+        const path = this.raw.path.startsWith('/') ? this.raw.path : ('/' + this.raw.path);
+        const url = this.baseUrl + path;
+
+        const headers = { ...this.authHeaders() };
+        const opts = { method, headers };
+
+        const body = (this.raw.body || '').trim();
+        if (method !== 'GET' && method !== 'DELETE') {
+          if (body) {
+            headers['Content-Type'] = 'application/json';
+            opts.body = body;
+          }
+        }
+
+        const res = await fetch(url, opts);
+        const text = await res.text();
+        this.setLast(method + ' ' + path, res, this.pretty(text));
+      }
+    }
+  }
+</script>
 </body>
 </html>

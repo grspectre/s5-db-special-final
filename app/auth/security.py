@@ -16,8 +16,6 @@ def verify_password(plain_password: str, hashed_password: str) -> bool:
 
 def get_password_hash(password: str) -> str:
     """Получить хеш пароля."""
-    b = password.encode("utf-8")
-    assert len(b) <= 72, f"Password too long: {len(b)} bytes, value={password!r}"
     return pwd_context.hash(password)
 
 
