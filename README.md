@@ -4,7 +4,7 @@ REST API сервис для управления библиотекой с фу
 
 ## Видео-демонстрация
 
-![Демонстрация](https://disk.360.yandex.ru/i/BLw3kDFDLKZnBQ)
+[Ссылка на демонстрацию на Яндекс.Диске](https://disk.360.yandex.ru/i/BLw3kDFDLKZnBQ)
 
 ## ERD диаграмма
 
