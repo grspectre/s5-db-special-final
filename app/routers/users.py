@@ -2,6 +2,7 @@
 from typing import List
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
+from sqlalchemy import func
 from app.database import get_db
 from app.models import User
 from app.schemas import UserResponse, UserUpdate
@@ -25,7 +26,7 @@ def get_users(
     admin: User = Depends(get_admin_user)
 ):
     """Получить список всех пользователей (только админ)."""
-    return db.query(User).offset(skip).limit(limit).all()
+    return db.query(User).filter(User.deleted_at.is_(None)).offset(skip).limit(limit).all()
 
 
 @router.get("/{user_id}", response_model=UserResponse)
@@ -35,7 +36,7 @@ def get_user(
     admin: User = Depends(get_admin_user)
 ):
     """Получить пользователя по ID (только админ)."""
-    user = db.query(User).filter(User.id == user_id).first()
+    user = db.query(User).filter(User.id == user_id, User.deleted_at.is_(None)).first()
     if not user:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
@@ -59,7 +60,7 @@ def update_user(
             detail="Недостаточно прав"
         )
     
-    user = db.query(User).filter(User.id == user_id).first()
+    user = db.query(User).filter(User.id == user_id, User.deleted_at.is_(None)).first()
     if not user:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
@@ -85,12 +86,12 @@ def delete_user(
     admin: User = Depends(get_admin_user)
 ):
     """Удалить пользователя (только админ)."""
-    user = db.query(User).filter(User.id == user_id).first()
+    user = db.query(User).filter(User.id == user_id, User.deleted_at.is_(None)).first()
     if not user:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Пользователь не найден"
         )
     
-    db.delete(user)
+    user.deleted_at = func.now()
     db.commit()

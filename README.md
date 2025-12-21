@@ -102,7 +102,7 @@ pytest --cov=app --cov-report=html
 # Конкретный файл
 pytest tests/test_books.py -v
 
-📁 Структура проекта
+# 📁 Структура проекта
 library_service/
 ├── app/
 │   ├── main.py          # Точка входа
@@ -120,13 +120,21 @@ library_service/
 ├── Dockerfile
 └── requirements.txt
 
-🔒 Безопасность
+# 🔒 Безопасность
 
 Пароли хешируются (bcrypt)
 JWT токены с ограниченным временем жизни
 Защита от SQL-инъекций (SQLAlchemy ORM)
 Валидация входных данных (Pydantic)
 Разграничение прав (user/admin)
+```
 
-👤 Автор
+### 👤 Автор
 Антон Шанаурин - stud0000298878@utmn.ru
+
+### Пользователи для теста
+
+```
+user1@library.com:user123 - обычный пользователь
+admin@library.com:admin123 - Администратор
+```

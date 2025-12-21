@@ -2,11 +2,11 @@
 from typing import List, Optional
 from fastapi import APIRouter, Depends, HTTPException, status, Query
 from sqlalchemy.orm import Session
-from sqlalchemy import or_
+from sqlalchemy import or_, func
 from app.database import get_db
 from app.models import Book
 from app.schemas import BookCreate, BookUpdate, BookResponse
-from app.auth.dependencies import get_current_active_user, get_admin_user
+from app.auth.dependencies import get_admin_user
 
 router = APIRouter(prefix="/books", tags=["Книги"])
 
@@ -47,7 +47,7 @@ def get_books(
     db: Session = Depends(get_db)
 ):
     """Получить список книг с фильтрацией."""
-    query = db.query(Book)
+    query = db.query(Book).filter(Book.deleted_at.is_(None))
     
     # Применение фильтров
     if title:
@@ -74,6 +74,7 @@ def search_books(
     """Поиск книг по названию, автору или ISBN."""
     search_term = f"%{q}%"
     return db.query(Book).filter(
+        Book.deleted_at.is_(None),
         or_(
             Book.title.ilike(search_term),
             Book.author.ilike(search_term),
@@ -85,7 +86,7 @@ def search_books(
 @router.get("/{book_id}", response_model=BookResponse)
 def get_book(book_id: int, db: Session = Depends(get_db)):
     """Получить книгу по ID."""
-    book = db.query(Book).filter(Book.id == book_id).first()
+    book = db.query(Book).filter(Book.id == book_id, Book.deleted_at.is_(None)).first()
     if not book:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
@@ -102,7 +103,7 @@ def update_book(
     admin = Depends(get_admin_user)
 ):
     """Обновить книгу (только админ)."""
-    book = db.query(Book).filter(Book.id == book_id).first()
+    book = db.query(Book).filter(Book.id == book_id, Book.deleted_at.is_(None)).first()
     if not book:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
@@ -131,12 +132,12 @@ def delete_book(
     admin = Depends(get_admin_user)
 ):
     """Удалить книгу (только админ)."""
-    book = db.query(Book).filter(Book.id == book_id).first()
+    book = db.query(Book).filter(Book.id == book_id, Book.deleted_at.is_(None)).first()
     if not book:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Книга не найдена"
         )
     
-    db.delete(book)
+    book.deleted_at = func.now()
     db.commit()

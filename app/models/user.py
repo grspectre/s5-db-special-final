@@ -27,5 +27,10 @@ class User(Base):
         server_default=func.now(),
         nullable=False,
     )
+    deleted_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        nullable=True,
+    )
+
 
     rentals: Mapped[List["Rental"]] = relationship("Rental", back_populates="user")  # type: ignore # noqa: F821
