@@ -2,6 +2,10 @@
 
 REST API сервис для управления библиотекой с функционалом аренды книг.
 
+## ERD диаграмма
+
+![erd diagram](documentation/erd.png)
+
 ## 🛠 Технологии
 
 - **Backend:** FastAPI
