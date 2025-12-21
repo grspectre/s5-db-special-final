@@ -2,6 +2,10 @@
 
 REST API сервис для управления библиотекой с функционалом аренды книг.
 
+## Видео-демонстрация
+
+![Демонстрация](https://disk.360.yandex.ru/i/BLw3kDFDLKZnBQ)
+
 ## ERD диаграмма
 
 ![erd diagram](documentation/erd.png)
